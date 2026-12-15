@@ -54,7 +54,8 @@ function passport(){return '<section class="hero"><h1>Паспорт проек�
 const agents = [
   {
     name: 'Газета',
-    icon: '📰',    description: 'Ведёт карточку выпуска, готовит раскладку полос, редактирует интервью и собирает PDF.',
+    icon: '📰',
+    description: 'Ведёт карточку выпуска, готовит раскладку полос, редактирует интервью и собирает PDF.',
     input: 'Повод, дата и объём выпуска, готовые стенограммы, новости, согласованные фото и визуальные требования.',
     output: 'План полос, редакционный текст и PDF с вертикальными полосами A4 в порядке чтения. Печатный спуск А3 готовится отдельно по запросу.',
     prompt: '«Начинаем новый номер. Подготовь из этой стенограммы интервью для полосы A4. Сохрани смысл цитат и пометь факты, которые надо уточнить».',
@@ -68,7 +69,8 @@ const agents = [
   },
   {
     name: 'Фотографии',
-    icon: '▧',    description: 'Готовит семейные изображения для выпуска с опорой на исходные фотографии героев.',
+    icon: '▧',
+    description: 'Готовит семейные изображения для выпуска с опорой на исходные фотографии героев.',
     input: 'Описание сцены, карточки участников и разрешённые фотографии. Для групповой сцены — подписи и подходящее совместное фото, если оно есть.',
     output: 'Изображение по заданию, которое редактор проверяет перед передачей в макет.',
     prompt: '«Подготовь изображение для этой полосы. Используй исходные фото указанных участников и сохрани их узнаваемость».',
@@ -179,3 +181,28 @@ async function refreshEdition() {
 function edition(){return '<section class="hero"><h1>Редакционный кабинет</h1><p>Публичная демонстрация редакционного кабинета. В витрине представлены учебные PDF-макеты.</p></section><section class="panel"><div class="row between"><h2>Демонстрационные материалы</h2><div class="row"><span class="badge">'+data.files.length+' PDF'+(editionFolder?'':' · '+data.files.reduce((s,f)=>s+f.pages,0)+' страниц')+'</span><button id="edition-refresh" type="button" class="primary" onclick="refreshEdition()">Обновить</button></div></div><input id="edition-folder" type="file" webkitdirectory hidden onchange="readSelectedEdition(this)"><p id="edition-status" class="hint" role="status">'+e(editionStatus)+'</p><p class="hint">Наличие макетов не означает готовность пилотного тиража. Согласованная комплектация выпуска и техническая готовность подлежат проверке.</p><div class="cards">'+data.files.map((f,i)=>'<article class="panel"><h3>'+e(f.name)+'</h3>'+(f.thumbs.length?'<div class="preview">'+f.thumbs.map(p=>'<img alt="'+e(f.name)+'" src="'+p+'" onclick="preview('+i+')">').join('')+'</div>':'')+'<div class="row">'+(f.thumbs.length?'<button onclick="preview('+i+')">Предпросмотр</button>':'')+'<a href="'+f.pdf+'" target="_blank">Открыть PDF</a></div></article>').join('')+'</div></section><section class="panel"><h2>Готовность производства</h2>'+[5,6,7].map(i=>{let ts=group(i);return '<div class="line"><div><b>'+groups[i][0]+'</b><div class="bar"><i style="width:'+pct(ts.filter(done).length,ts.length)+'%"></i></div></div><span>'+ts.filter(done).length+'/'+ts.length+'</span></div>'}).join('')+'<p class="hint">Статусы обновляются из плана проекта.</p><div class="row">'+agents.filter(agent=>agent.url).map(agentLink).join('')+'<button onclick="go(\'agents\')">Перейти к ассистентам</button></div></section>'}
 function preview(i){let f=data.files[i];modal(f.name,'<div style="display:grid;gap:12px">'+f.thumbs.map(p=>'<img style="width:100%;height:auto" src="'+p+'" alt="'+e(f.name)+'">').join('')+'</div><p><a href="'+f.pdf+'" target="_blank">Открыть PDF в полном размере</a></p>')}function render(){$('app').innerHTML=page==='overview'?overview():page==='plan'?plan():page==='passport'?passport():page==='agents'?agentPage():edition()}render();
 </script></html>
+
+<script>
+const publicAgentNotes = [
+  [['Рабочая инструкция','Создайте карточку выпуска: повод, дата, аудитория, объём и сроки. Предложите раскладку полос. Подготовьте заголовки, лиды и подписи. Сохраняйте смысл цитат и помечайте сомнительные факты для сверки с редактором.'],['Визуальные правила','Используйте вертикальные полосы A4, 210 × 297 мм. Выделите главный материал, выстройте порядок чтения, проверьте читаемость, подписи и пробный рендер PDF. Печатный спуск на A3 подготовьте отдельно по запросу.'],['Анкета участника','Уточните повод, дату, аудиторию и главный материал. Запишите корректное написание имён, подписи к фото и разрешения на их использование. Дополнительные вопросы задавайте по материалам, которых не хватает для макета.'],['Правила журнальной вёрстки','Собирайте журнальную версию по действующему редакционному плану. Используйте крупный главный кадр, сетку и читаемые врезки. Храните версии отдельно. Передавайте полосы в итоговую папку после согласования.']],
+  [['Рабочая инструкция','Откройте карточки героев и заново подберите разрешённые оригиналы по ракурсу. Для групповой сцены сверьте участников по подписи и использованию совместного снимка. Передайте фото как референсы. По готовому изображению редактор проверяет узнаваемость, расположение людей и пригодность для полосы.']],
+  [['Рабочая инструкция','Свяжите задачи с целями паспорта. Ведите единый набор задач для таблицы, канбана, Ганта и дашборда. После правок проверяйте пересчёт статусов и сроков. Результаты испытаний вносите по протоколу.'],['Требования и дизайн','Обзор показывает ход проекта, вехи и показатели. План содержит таблицу, канбан и Гант. Паспорт содержит цели, риски и программу испытаний. Каталог описывает роли ассистентов, редакционный кабинет показывает PDF.']]
+];
+const showAgentCard = agentDetails;
+agentDetails = function(index) {
+  showAgentCard(index);
+  const body = document.getElementById('dlgBody');
+  const label = [...body.querySelectorAll('h3')].find(h => h.textContent === 'Рабочие источники');
+  if (label) { label.textContent = 'Рабочие инструкции · выдержки'; label.nextElementSibling?.remove(); }
+  for (const [title, content] of publicAgentNotes[index]) {
+    const details = document.createElement('details');
+    const summary = document.createElement('summary');
+    summary.textContent = title;
+    const paragraph = document.createElement('div');
+    paragraph.className = 'inside';
+    paragraph.textContent = content;
+    details.append(summary, paragraph);
+    body.append(details);
+  }
+};
+</script>
